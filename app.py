@@ -72,6 +72,15 @@ if "Real GDP" in data:
     data["GDP growth"] = (data["Real GDP"].pct_change(4, fill_method=None) * 100).dropna()  # vs same quarter last year
 
 
+def period(d, freq):
+    """Write the date the way the source publishes it: day, month or quarter."""
+    if freq == "Daily":
+        return f"{d:%d %b %Y}"
+    if freq == "Quarterly":
+        return f"Q{(d.month - 1) // 3 + 1} {d.year}"
+    return f"{d:%b %Y}"
+
+
 def show(name, title, units, freq, note, kind="line"):
     """Draw one chart from January 2015 with its caption."""
     st.subheader(title)
@@ -87,7 +96,7 @@ def show(name, title, units, freq, note, kind="line"):
         fig.add_hline(y=4, line_dash="dash", annotation_text="RBI target 4% (band 2-6%)")
     st.plotly_chart(fig, width="stretch")
     src = SERIES.get(name, SERIES["Real GDP"])
-    st.caption(f"**Units:** {units} · **Frequency:** {freq} · **Latest observation:** {s.index[-1]:%d %b %Y} = {s.iloc[-1]:,.2f}  \n"
+    st.caption(f"**Units:** {units} · **Frequency:** {freq} · **Latest observation:** {period(s.index[-1], freq)} = {s.iloc[-1]:,.4g}  \n"
                f"**Source:** [{src[1]}]({src[2]})  \n{note}")
 
 
